@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STUDENT MITRA AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f5ff;color:#20243a}
+header{background:linear-gradient(120deg,#5265e8,#8958d7);color:white;padding:24px}
+header h1{margin:0}
+header p{margin-bottom:0}
+.container{display:flex;min-height:calc(100vh - 100px)}
+nav{width:220px;background:white;padding:15px}
+nav button{display:block;width:100%;padding:13px;margin:5px 0;border:0;border-radius:9px;background:#f0f1ff;text-align:left;cursor:pointer;font-weight:bold;color:#424b9c}
+nav button:hover{background:#dfe2ff}
+main{padding:25px;flex:1;min-width:0}
+.page{display:none}
+.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px}
+.card{background:white;padding:20px;border-radius:14px;box-shadow:0 4px 15px #0000000c;margin-bottom:15px}
+.card h3{margin-top:0}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 14px;border:1px solid #ddd;border-radius:8px;font:inherit}
+textarea{min-height:100px}
+.action{background:#5968e9;color:white;border:0;padding:11px 17px;border-radius:8px;cursor:pointer}
+.action:hover{background:#414fca}
+.note{padding:12px;background:#f4f3ff;border-radius:8px;margin:8px 0}
+.small{color:#777;font-size:13px}
+@media(max-width:650px){.container{display:block}nav{width:100%;display:grid;grid-template-columns:repeat(2,1fr)}main{padding:15px}}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎓 STUDENT MITRA AI</h1>
+<p>हर विद्यार्थी का स्मार्ट पढ़ाई साथी।</p>
+</header>
+
+<div class="container">
+<nav>
+<button onclick="showPage('home')">🏠 Dashboard</button>
+<button onclick="showPage('assignment')">📝 Assignment</button>
+<button onclick="showPage('notes')">📚 Smart Notes</button>
+<button onclick="showPage('quiz')">🧠 Quiz</button>
+<button onclick="showPage('planner')">📅 Study Planner</button>
+<button onclick="showPage('profile')">👤 Profile</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+<h2>Welcome, <span id="welcome">Student</span>! 👋</h2>
+<p>आज अपनी पढ़ाई को स्मार्ट बनाओ।</p>
+<div class="cards">
+<div class="card"><h3>📝 Assignments</h3><h2 id="assignmentCount">0</h2></div>
+<div class="card"><h3>📚 Saved Notes</h3><h2 id="noteCount">0</h2></div>
+<div class="card"><h3>📅 Study Tasks</h3><h2 id="taskCount">0</h2></div>
+</div>
+<div class="card">
+<h3>Quick Access</h3>
+<button class="action" onclick="showPage('notes')">Create Notes</button>
+<button class="action" onclick="showPage('assignment')">Assignment</button>
+<button class="action" onclick="showPage('quiz')">Start Quiz</button>
+</div>
+</section>
+
+<section id="assignment" class="page">
+<h2>📝 Assignment Solver</h2>
+<div class="card">
+<label>Subject</label>
+<input id="subject" placeholder="Enter subject">
+<label>Assignment Question</label>
+<textarea id="question" placeholder="Write your question..."></textarea>
+<label>Language</label>
+<select id="language"><option>Hindi</option><option>English</option></select>
+<button class="action" onclick="makeAssignment()">Create Answer Outline</button>
+<div id="answer" class="note"></div>
+<button class="action" onclick="saveAssignment()">Save Assignment</button>
+</div>
+<div class="card"><h3>Saved Assignments</h3><div id="assignmentList"></div></div>
+</section>
+
+<section id="notes" class="page">
+<h2>📚 Smart Notes</h2>
+<div class="card">
+<input id="noteTitle" placeholder="Note title">
+<input id="noteSubject" placeholder="Subject / Unit">
+<textarea id="noteContent" placeholder="Write your notes here..."></textarea>
+<button class="action" onclick="saveNote()">Save Note</button>
+</div>
+<div class="card">
+<h3>My Notes</h3>
+<input id="noteSearch" placeholder="Search notes..." oninput="renderNotes()">
+<div id="notesList"></div>
+</div>
+</section>
+
+<section id="quiz" class="page">
+<h2>🧠 Quick Quiz</h2>
+<div class="card">
+<p id="quizQuestion">HTML का पूरा नाम क्या है?</p>
+<div id="quizOptions"></div>
+<p id="quizResult"></p>
+<button class="action" onclick="nextQuiz()">Next Question</button>
+</div>
+</section>
+
+<section id="planner" class="page">
+<h2>📅 Study Planner</h2>
+<div class="card">
+<input id="taskInput" placeholder="Enter your study task">
+<input id="taskDate" type="date">
+<button class="action" onclick="addTask()">Add Task</button>
+</div>
+<div class="card"><h3>My Tasks</h3><div id="taskList"></div></div>
+</section>
+
+<section id="profile" class="page">
+<h2>👤 Student Profile</h2>
+<div class="card">
+<input id="studentName" placeholder="Student Name">
+<input id="college" placeholder="College Name">
+<input id="course" placeholder="Course (B.Tech)">
+<input id="branch" placeholder="Branch (CSE / AI-ML)">
+<button class="action" onclick="saveProfile()">Save Profile</button>
+</div>
+</section>
+
+</main>
+</div>
+
+<script>
+const getData=(key)=>JSON.parse(localStorage.getItem(key)||"[]");
+const putData=(key,value)=>localStorage.setItem(key,JSON.stringify(value));
+
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function updateDashboard(){
+document.getElementById('noteCount').textContent=getData('notes').length;
+document.getElementById('assignmentCount').textContent=getData('assignments').length;
+document.getElementById('taskCount').textContent=getData('tasks').length;
+}
+let currentAnswer="";
+
+function makeAssignment(){
+const q=document.getElementById('question').value.trim();
+const lang=document.getElementById('language').value;
+if(!q)return alert("Please enter your question");
+currentAnswer=lang==="Hindi"
+?`प्रश्न: ${q}\n\n1. परिचय\nइस विषय का परिचय लिखें।\n\n2. मुख्य व्याख्या\nविषय के महत्वपूर्ण बिंदुओं को क्रम से समझाएँ।\n\n3. उदाहरण\nउपयुक्त उदाहरण लिखें।\n\n4. निष्कर्ष\nमुख्य बातों का सार लिखें।\n\nयह एक answer outline है, AI-generated verified answer नहीं।`
+:`Question: ${q}\n\n1. Introduction\nIntroduce the topic.\n\n2. Main Explanation\nExplain the important points step by step.\n\n3. Example\nAdd a relevant example.\n\n4. Conclusion\nSummarize the topic.\n\nThis is an answer outline, not a verified AI-generated answer.`;
+document.getElementById('answer').textContent=currentAnswer;
+}
+function saveAssignment(){
+if(!currentAnswer)return alert("Create an answer first");
+let a=getData('assignments');
+a.unshift({subject:document.getElementById('subject').value,answer:currentAnswer});
+putData('assignments',a);renderAssignments();updateDashboard();alert("Assignment saved!");
+}
+function renderAssignments(){
+document.getElementById('assignmentList').innerHTML=getData('assignments').map((a,i)=>`<div class="note"><b>${escapeText(a.subject||"Assignment")}</b><p>${escapeText(a.answer)}</p><button class="action" onclick="deleteAssignment(${i})">Delete</button></div>`).join('');
+}
+function deleteAssignment(i){let a=getData('assignments');a.splice(i,1);putData('assignments',a);renderAssignments();updateDashboard();}
+
+function saveNote(){
+let title=document.getElementById('noteTitle').value.trim();
+let content=document.getElementById('noteContent').value.trim();
+if(!title||!content)return alert("Title and notes are required");
+let notes=getData('notes');
+notes.unshift({title,subject:document.getElementById('noteSubject').value,content});
+putData('notes',notes);
+document.getElementById('noteTitle').value="";
+document.getElementById('noteSubject').value="";
+document.getElementById('noteContent').value="";
+renderNotes();updateDashboard();alert("Note saved!");
+}
+function renderNotes(){
+let q=(document.getElementById('noteSearch').value||"").toLowerCase();
+document.getElementById('notesList').innerHTML=getData('notes').map((n,i)=>({n,i})).filter(x=>(x.n.title+" "+x.n.subject+" "+x.n.content).toLowerCase().includes(q)).map(x=>`<div class="note"><b>${escapeText(x.n.title)}</b><p>${escapeText(x.n.subject)}</p><p>${escapeText(x.n.content)}</p><button class="action" onclick="deleteNote(${x.i})">Delete</button></div>`).join('');
+}
+function deleteNote(i){let n=getData('notes');n.splice(i,1);putData('notes',n);renderNotes();updateDashboard();}
+
+const questions=[
+{q:"HTML का पूरा नाम क्या है?",o:["HyperText Markup Language","High Text Machine Language","Home Tool Markup Language"],a:0},
+{q:"CPU का पूरा नाम क्या है?",o:["Central Processing Unit","Computer Personal Unit","Central Program Utility"],a:0},
+{q:"CSS किस काम आता है?",o:["Web styling","Database","Typing"],a:0}
+];
+let quizIndex=0,quizAnswered=false;
+function renderQuiz(){
+let q=questions[quizIndex];quizAnswered=false;
+document.getElementById('quizQuestion').textContent=q.q;
+document.getElementById('quizResult').textContent="";
+document.getElementById('quizOptions').innerHTML=q.o.map((o,i)=>`<button class="action" style="display:block;margin:8px 0" onclick="checkAnswer(${i})">${o}</button>`).join('');
+}
+function checkAnswer(i){
+if(quizAnswered)return;quizAnswered=true;
+document.getElementById('quizResult').textContent=i===questions[quizIndex].a?"✅ Correct answer!":"❌ Correct answer: "+questions[quizIndex].o[questions[quizIndex].a];
+}
+function nextQuiz(){quizIndex=(quizIndex+1)%questions.length;renderQuiz();}
+
+function addTask(){
+let title=document.getElementById('taskInput').value.trim();
+let date=document.getElementById('taskDate').value;
+if(!title||!date)return alert("Enter task and date");
+let tasks=getData('tasks');tasks.push({title,date,done:false});putData('tasks',tasks);
+document.getElementById('taskInput').value="";renderTasks();updateDashboard();
+}
+function renderTasks(){
+document.getElementById('taskList').innerHTML=getData('tasks').map((t,i)=>`<div class="note"><input type="checkbox" style="width:auto" ${t.done?'checked':''} onchange="toggleTask(${i})"><b>${escapeText(t.title)}</b><p>${escapeText(t.date)}</p><button class="action" onclick="deleteTask(${i})">Delete</button></div>`).join('');
+}
+function toggleTask(i){let t=getData('tasks');t[i].done=!t[i].done;putData('tasks',t);renderTasks();}
+function deleteTask(i){let t=getData('tasks');t.splice(i,1);putData('tasks',t);renderTasks();updateDashboard();}
+
+function saveProfile(){
+let name=document.getElementById('studentName').value.trim();
+if(!name)return alert("Enter your name");
+let p={name,college:document.getElementById('college').value,course:document.getElementById('course').value,branch:document.getElementById('branch').value};
+putData('profile',p);loadProfile();alert("Profile saved!");
+}
+function loadProfile(){
+let p=JSON.parse(localStorage.getItem('profile')||'null');
+if(p){document.getElementById('studentName').value=p.name;document.getElementById('college').value=p.college;document.getElementById('course').value=p.course;document.getElementById('branch').value=p.branch;document.getElementById('welcome').textContent=p.name;}
+}
+function escapeText(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+renderNotes();renderAssignments();renderTasks();renderQuiz();loadProfile();updateDashboard();
+</script>
+</body>
+</html>
