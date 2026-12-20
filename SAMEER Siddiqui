@@ -1,0 +1,846 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ALIZA - Create Connect Inspire</title>
+
+<style>
+:root {
+  --bg:#0b0b14;
+  --panel:#151523;
+  --panel2:#202033;
+  --text:#fff;
+  --muted:#aaa8bd;
+  --accent:#9b70ff;
+  --pink:#ed65c5;
+  --border:#302c43;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:Arial,sans-serif;
+  padding-bottom:75px;
+}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0}
+header{
+  position:sticky;top:0;z-index:10;
+  background:#11111eeF;backdrop-filter:blur(15px);
+  padding:15px 5%;display:flex;
+  justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--border);
+}
+.logo{
+  font-size:27px;font-weight:900;letter-spacing:3px;
+  background:linear-gradient(90deg,#a78bfa,#ed65c5);
+  -webkit-background-clip:text;color:transparent;
+}
+.header-right{display:flex;gap:10px;align-items:center}
+.container{max-width:900px;margin:22px auto;padding:0 14px}
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:17px;padding:19px;margin-bottom:17px;
+}
+h2{font-size:21px;margin-bottom:13px}
+h3{font-size:16px}
+.muted{color:var(--muted);font-size:13px}
+input,select,textarea{
+  width:100%;padding:13px;margin:8px 0;
+  background:#10101c;color:white;
+  border:1px solid var(--border);border-radius:10px;
+}
+textarea{resize:vertical;min-height:85px}
+.btn{
+  padding:11px 16px;border-radius:9px;
+  color:white;background:linear-gradient(100deg,#8058ee,#c05bd4);
+  margin:4px 2px;font-weight:bold;
+}
+.btn2{background:var(--panel2);color:white}
+.red{background:#a83d57}
+.hidden{display:none!important}
+nav{
+  display:flex;justify-content:space-around;gap:5px;
+  flex-wrap:wrap;margin:16px 0;
+}
+nav button{
+  background:var(--panel2);color:white;
+  padding:11px 13px;border-radius:10px;
+}
+nav button.active{background:#7553cf}
+.page{display:block}
+.story-list{
+  display:flex;gap:15px;overflow-x:auto;padding:12px 0;
+}
+.story{text-align:center;min-width:65px;font-size:12px}
+.story-circle{
+  width:58px;height:58px;border-radius:50%;
+  padding:3px;margin:auto auto 6px;
+  background:linear-gradient(45deg,#ffb35d,#e348b9,#795cff);
+}
+.story-circle img{
+  width:100%;height:100%;border-radius:50%;
+  border:3px solid var(--panel);object-fit:cover;
+}
+.post{
+  background:#10101b;border:1px solid var(--border);
+  border-radius:13px;padding:14px;margin-top:14px;
+}
+.post img,.post video{
+  width:100%;max-height:420px;object-fit:contain;
+  border-radius:10px;margin:12px 0;background:#080810;
+}
+.post-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.post-actions button{
+  background:var(--panel2);color:white;padding:9px 12px;border-radius:8px;
+}
+.reel{
+  background:#05050a;border-radius:15px;
+  overflow:hidden;margin-bottom:20px;position:relative;
+}
+.reel video{
+  display:block;width:100%;height:min(70vh,650px);
+  object-fit:contain;background:#05050a;
+}
+.reel-info{padding:15px;background:var(--panel)}
+.profile-head{text-align:center;padding:20px}
+.avatar{
+  width:90px;height:90px;border-radius:50%;
+  background:linear-gradient(130deg,#9868ff,#e45cbf);
+  display:grid;place-items:center;font-size:35px;
+  margin:0 auto 12px;font-weight:bold;
+}
+.stats{display:flex;justify-content:space-around;margin:20px 0}
+.stat{text-align:center}
+.timer{font-size:46px;text-align:center;color:#83efb3;margin:25px}
+.request{padding:13px;background:var(--panel2);border-radius:10px;margin:10px 0}
+.bottom{
+  display:none;position:fixed;bottom:0;left:0;right:0;
+  background:#171525;border-top:1px solid var(--border);
+  padding:10px 2px;justify-content:space-around;z-index:20;
+}
+.bottom button{background:none;color:white;font-size:12px}
+.bottom span{display:block;font-size:20px;margin-bottom:3px}
+#toast{
+  position:fixed;bottom:85px;left:50%;transform:translateX(-50%);
+  background:#29223f;padding:12px 18px;border-radius:12px;
+  z-index:30;display:none;max-width:90%;text-align:center;
+}
+@media(max-width:650px){
+  header{padding:13px}
+  .container{margin:14px auto}
+  nav{display:none}
+  .bottom{display:flex}
+  .card{padding:15px}
+  .timer{font-size:36px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">✦ ALIZA</div>
+  <div class="header-right">
+    <span class="muted" id="headerUser">Create Connect Inspire</span>
+    <button class="btn btn2" onclick="logout()" id="logoutBtn" hidden>Logout</button>
+  </div>
+</header>
+
+<div class="container">
+
+<!-- SIGNUP -->
+<section id="auth">
+ <div class="card">
+  <h2>Welcome to ALIZA ✨</h2>
+  <p class="muted">Your creativity deserves a platform.</p>
+  <div id="signupForm">
+   <input id="fullName" placeholder="Full Name">
+   <input id="userName" placeholder="Choose Username">
+   <input id="password" type="password" placeholder="Create Password">
+   <input id="age" type="number" placeholder="Age">
+   <select id="role" onchange="roleChange()">
+    <option value="">Select your identity</option>
+    <option>Student</option>
+    <option>Working Professional</option>
+    <option>Content Creator</option>
+    <option>Business Owner</option>
+    <option>Other</option>
+   </select>
+   <div id="studentDetails" class="hidden">
+    <input id="course" placeholder="School / College / Course">
+    <input id="studyGoal" placeholder="Daily study goal">
+   </div>
+   <button class="btn" onclick="signup()">Create ALIZA Account</button>
+   <p class="muted">Already have an account?
+    <button class="btn btn2" onclick="toggleAuth()">Login</button>
+   </p>
+  </div>
+  <div id="loginForm" class="hidden">
+   <input id="loginName" placeholder="Username">
+   <input id="loginPass" type="password" placeholder="Password">
+   <button class="btn" onclick="login()">Login to ALIZA</button>
+   <button class="btn btn2" onclick="toggleAuth()">Create Account</button>
+  </div>
+  <p class="muted" style="margin-top:12px">
+   Demo prototype: account information is stored locally in this browser.
+  </p>
+ </div>
+</section>
+
+<!-- APP -->
+<section id="app" class="hidden">
+
+ <div class="card">
+  <h2 id="welcome"></h2>
+  <p class="muted" id="identity"></p>
+  <p id="focusBanner" class="hidden" style="color:#83efb3;margin-top:10px">
+   🔒 Study First is active. Social features are paused.
+  </p>
+ </div>
+
+ <nav id="desktopNav">
+  <button class="active" onclick="page('home',this)">⌂ Home</button>
+  <button onclick="page('discover',this)">⌕ Explore</button>
+  <button onclick="page('create',this)">＋ Create</button>
+  <button onclick="page('reels',this)">▶ Reels</button>
+  <button onclick="page('messages',this)">✉ Messages</button>
+  <button onclick="page('focus',this)">📚 Study</button>
+  <button onclick="page('profile',this)">◉ Profile</button>
+ </nav>
+
+ <!-- HOME -->
+ <div id="home" class="page">
+  <div class="card">
+   <h2>Stories ✨</h2>
+   <div class="story-list" id="stories"></div>
+   <button class="btn" onclick="page('create')">＋ Add Story</button>
+  </div>
+  <div class="card">
+   <h2>Community Feed</h2>
+   <p class="muted">Share your ideas. Discover new creativity.</p>
+   <div id="feed"></div>
+  </div>
+ </div>
+
+ <!-- EXPLORE -->
+ <div id="discover" class="page hidden">
+  <div class="card">
+   <h2>Explore 🌎</h2>
+   <input id="search" placeholder="Search posts and creators..." oninput="searchPosts()">
+   <p class="muted">Discover • Art • Technology • Education • Gaming • Photography</p>
+   <div id="searchResults"></div>
+  </div>
+ </div>
+
+ <!-- CREATE -->
+ <div id="create" class="page hidden">
+  <div class="card">
+   <h2>Create Your Creativity ✨</h2>
+   <textarea id="caption" placeholder="What is on your mind?"></textarea>
+   <label class="muted">Upload photo or video</label>
+   <input id="media" type="file" accept="image/*,video/*">
+   <button class="btn" onclick="publishPost()">Publish Post</button>
+   <hr style="border-color:#302c43;margin:18px 0">
+   <h3>Upload a Story</h3>
+   <input id="storyMedia" type="file" accept="image/*,video/*">
+   <button class="btn" onclick="publishStory()">Share Story</button>
+   <p class="muted">Stories in this prototype are temporary browser-session previews.</p>
+  </div>
+ </div>
+
+ <!-- REELS -->
+ <div id="reels" class="page hidden">
+  <div class="card">
+   <h2>ALIZA Reels ▶</h2>
+   <p class="muted">Your short videos. Your talent. Your stage.</p>
+   <button class="btn" onclick="page('create')">＋ Upload a Reel</button>
+  </div>
+  <div id="reelFeed"></div>
+ </div>
+
+ <!-- MESSAGES -->
+ <div id="messages" class="page hidden">
+  <div class="card">
+   <h2>Private Connections 🔐</h2>
+   <p class="muted">
+    Nobody can start a conversation without your permission.
+   </p>
+   <label>Message requests setting</label>
+   <select id="dmSetting" onchange="saveDMSetting()">
+    <option value="everyone">Allow requests from everyone</option>
+    <option value="followers">Only followers (demo setting)</option>
+    <option value="none">No message requests</option>
+   </select>
+   <h3 style="margin-top:18px">Incoming Requests</h3>
+   <div id="requests"></div>
+   <h3 style="margin-top:18px">Accepted Connections</h3>
+   <div id="connections"></div>
+  </div>
+  <div class="card">
+   <h3>Demo: Test a Request</h3>
+   <p class="muted">This simulates an incoming request for your prototype.</p>
+   <button class="btn" onclick="demoRequest()">Add Demo Request</button>
+  </div>
+ </div>
+
+ <!-- STUDY -->
+ <div id="focus" class="page hidden">
+  <div class="card">
+   <h2>Study First 📚</h2>
+   <p class="muted">Your goals deserve your attention.</p>
+   <div id="focusControls">
+    <p>Select your focus session:</p>
+    <button class="btn" onclick="startFocus(30)">30 Min</button>
+    <button class="btn" onclick="startFocus(60)">1 Hour</button>
+    <button class="btn" onclick="startFocus(120)">2 Hours</button>
+    <button class="btn" onclick="startFocus(180)">3 Hours</button>
+   </div>
+   <div id="activeFocus" class="hidden">
+    <div class="timer" id="timer">03:00:00</div>
+    <p style="text-align:center;color:#83efb3">🎯 Focus on your future!</p>
+    <p class="muted" style="text-align:center" id="focusText">
+     Social feed is paused.
+    </p>
+    <div style="text-align:center">
+     <button class="btn red" onclick="endFocus()">End Session Early</button>
+    </div>
+   </div>
+  </div>
+  <div class="card">
+   <h3>Study Motivation</h3>
+   <p style="margin-top:10px">Discipline today. Success tomorrow.</p>
+   <p class="muted" style="margin-top:8px">Your focus is your superpower.</p>
+  </div>
+ </div>
+
+ <!-- PROFILE -->
+ <div id="profile" class="page hidden">
+  <div class="card profile-head">
+   <div class="avatar" id="avatar">A</div>
+   <h2 id="profileName"></h2>
+   <p id="profileUsername" class="muted"></p>
+   <p id="profileRole" style="margin-top:10px"></p>
+   <div class="stats">
+    <div class="stat"><h3 id="postCount">0</h3><p class="muted">Posts</p></div>
+    <div class="stat"><h3>0</h3><p class="muted">Followers*</p></div>
+    <div class="stat"><h3>0</h3><p class="muted">Following*</p></div>
+   </div>
+   <p class="muted">*Demo counters. Real follow system comes with backend.</p>
+   <button class="btn" onclick="editProfile()">Edit Profile</button>
+   <button class="btn btn2" onclick="logout()">Logout</button>
+  </div>
+  <div class="card">
+   <h3>My Posts</h3>
+   <div id="myPosts"></div>
+  </div>
+ </div>
+
+</section>
+</div>
+
+<!-- MOBILE NAV -->
+<div class="bottom hidden" id="mobileNav">
+ <button onclick="page('home')"><span>⌂</span>Home</button>
+ <button onclick="page('discover')"><span>⌕</span>Explore</button>
+ <button onclick="page('create')"><span>＋</span>Create</button>
+ <button onclick="page('reels')"><span>▶</span>Reels</button>
+ <button onclick="page('profile')"><span>◉</span>Profile</button>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ALIZA APP - FRONTEND PROTOTYPE
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let focusEnd = Number(localStorage.getItem("alizaFocusEnd") || 0);
+let focusInterval = null;
+let mediaURLs = [];
+let storiesData = [];
+
+// UTILITIES
+function toast(message){
+ $("toast").textContent=message;
+ $("toast").style.display="block";
+ setTimeout(()=>$("toast").style.display="none",2600);
+}
+
+function read(key, fallback=[]){
+ try{return JSON.parse(localStorage.getItem(key)) ?? fallback}
+ catch{return fallback}
+}
+
+function save(key,value){
+ localStorage.setItem(key,JSON.stringify(value));
+}
+
+function isFocused(){
+ return focusEnd > Date.now();
+}
+
+// ACCOUNT
+function roleChange(){
+ $("studentDetails").classList.toggle("hidden",$("role").value!=="Student");
+}
+
+function toggleAuth(){
+ $("signupForm").classList.toggle("hidden");
+ $("loginForm").classList.toggle("hidden");
+}
+
+function signup(){
+ const name=$("fullName").value.trim();
+ const username=$("userName").value.trim().replace("@","");
+ const password=$("password").value;
+ const age=Number($("age").value);
+ const role=$("role").value;
+
+ if(!name||!username||!password||!age||!role){
+  return toast("Please fill all required fields.");
+ }
+ if(age<13){
+  return toast("You do not meet the minimum age for this demo.");
+ }
+ if(password.length<6){
+  return toast("Password must be at least 6 characters.");
+ }
+
+ const users=read("alizaUsers",[]);
+ if(users.some(u=>u.username.toLowerCase()===username.toLowerCase())){
+  return toast("Username already exists.");
+ }
+
+ const user={
+  name,username,password,age,role,
+  course:$("course").value,
+  goal:$("studyGoal").value,
+  bio:"Welcome to my ALIZA profile!"
+ };
+
+ users.push(user);
+ save("alizaUsers",users);
+ currentUser=user;
+ save("alizaSession",username);
+ openApp();
+}
+
+function login(){
+ const username=$("loginName").value.trim();
+ const password=$("loginPass").value;
+ const user=read("alizaUsers",[]).find(
+  u=>u.username.toLowerCase()===username.toLowerCase()&&u.password===password
+ );
+ if(!user)return toast("Incorrect username or password.");
+ currentUser=user;
+ save("alizaSession",username);
+ openApp();
+}
+
+function logout(){
+ localStorage.removeItem("alizaSession");
+ currentUser=null;
+ $("app").classList.add("hidden");
+ $("auth").classList.remove("hidden");
+ $("mobileNav").classList.add("hidden");
+ toast("Logged out.");
+}
+
+function openApp(){
+ $("auth").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("mobileNav").classList.remove("hidden");
+ $("logoutBtn").hidden=false;
+ $("headerUser").textContent="@"+currentUser.username;
+ $("welcome").textContent="Hello, "+currentUser.name+" ✨";
+ $("identity").textContent=currentUser.role+" • ALIZA Community";
+ $("profileName").textContent=currentUser.name;
+ $("profileUsername").textContent="@"+currentUser.username;
+ $("profileRole").textContent=currentUser.role;
+ $("avatar").textContent=currentUser.name.charAt(0).toUpperCase();
+ $("dmSetting").value=read("alizaDM_"+currentUser.username,"everyone");
+ renderAll();
+ updateFocus();
+ page("home");
+}
+
+// NAVIGATION
+function page(id,button){
+ if(isFocused() && ["home","discover","create","reels","messages"].includes(id)){
+  toast("Study First is active. Complete your focus session.");
+  id="focus";
+ }
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ $(id).classList.remove("hidden");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ if(id==="profile")renderProfile();
+ if(id==="messages")renderMessages();
+}
+
+// POSTS
+function posts(){
+ return read("alizaPosts",[]);
+}
+
+function mediaHTML(item){
+ const wrap=document.createElement("div");
+ if(item.media){
+  if(item.type==="video"){
+   const v=document.createElement("video");
+   v.src=item.media;v.controls=true;v.playsInline=true;
+   wrap.appendChild(v);
+  }else{
+   const img=document.createElement("img");
+   img.src=item.media;img.alt="Creator post";
+   wrap.appendChild(img);
+  }
+ }
+ return wrap;
+}
+
+function publishPost(){
+ if(isFocused())return toast("Focus session active.");
+ const caption=$("caption").value.trim();
+ const file=$("media").files[0];
+ if(!caption&&!file)return toast("Add a caption or media first.");
+ if(file&&file.size>25*1024*1024)return toast("Choose a file under 25 MB.");
+
+ const post={
+  id:Date.now(),author:currentUser.username,
+  caption,media:"",type:"text",likes:0,comments:[]
+ };
+
+ if(file){
+  post.media=URL.createObjectURL(file);
+  post.type=file.type.startsWith("video")?"video":"image";
+  mediaURLs.push(post.media);
+ }
+
+ const all=posts();
+ all.push(post);
+ save("alizaPosts",all);
+ $("caption").value="";
+ $("media").value="";
+ toast("Your post is published!");
+ renderAll();page("home");
+}
+
+function renderPost(post){
+ const div=document.createElement("div");
+ div.className="post";
+
+ const author=document.createElement("h3");
+ author.textContent="@"+post.author;
+
+ const caption=document.createElement("p");
+ caption.textContent=post.caption||"";
+ caption.style.marginTop="10px";
+
+ div.append(author,caption);
+ if(post.media){
+  div.appendChild(mediaHTML(post));
+ }
+
+ const actions=document.createElement("div");
+ actions.className="post-actions";
+
+ const like=document.createElement("button");
+ like.textContent="♥ "+post.likes;
+ like.onclick=()=>likePost(post.id);
+
+ const comment=document.createElement("button");
+ comment.textContent="💬 Comment";
+ comment.onclick=()=>commentPost(post.id);
+
+ const share=document.createElement("button");
+ share.textContent="↗ Share";
+ share.onclick=()=>sharePost(post.id);
+
+ actions.append(like,comment,share);
+ div.appendChild(actions);
+
+ post.comments?.forEach(c=>{
+  const p=document.createElement("p");
+  p.className="muted";
+  p.textContent="@"+c.user+": "+c.text;
+  p.style.marginTop="8px";
+  div.appendChild(p);
+ });
+
+ return div;
+}
+
+function likePost(id){
+ const all=posts();
+ const p=all.find(x=>x.id===id);
+ if(!p)return;
+ p.likes++;
+ save("alizaPosts",all);
+ renderAll();
+}
+
+function commentPost(id){
+ if(isFocused())return;
+ const text=prompt("Write your comment:");
+ if(!text||!text.trim())return;
+ const all=posts();
+ const p=all.find(x=>x.id===id);
+ p.comments=p.comments||[];
+ p.comments.push({user:currentUser.username,text:text.trim()});
+ save("alizaPosts",all);
+ renderAll();
+}
+
+function sharePost(id){
+ const p=posts().find(x=>x.id===id);
+ if(p)navigator.clipboard?.writeText("ALIZA post by @"+p.author)
+ .then(()=>toast("Post details copied!"))
+ .catch(()=>toast("Post by @"+p.author));
+}
+
+function renderFeed(){
+ $("feed").innerHTML="";
+ posts().slice().reverse().forEach(p=>$("feed").appendChild(renderPost(p)));
+}
+
+function searchPosts(){
+ const q=$("search").value.toLowerCase();
+ $("searchResults").innerHTML="";
+ posts().filter(p=>(p.author+" "+p.caption).toLowerCase().includes(q))
+ .forEach(p=>$("searchResults").appendChild(renderPost(p)));
+}
+
+// REELS
+function renderReels(){
+ $("reelFeed").innerHTML="";
+ const reels=posts().filter(p=>p.type==="video").slice().reverse();
+
+ if(!reels.length){
+  $("reelFeed").textContent="No Reels yet. Upload your first video!";
+ }
+
+ reels.forEach(p=>{
+  const box=document.createElement("div");
+  box.className="reel";
+  const video=document.createElement("video");
+  video.src=p.media;
+  video.controls=true;
+  video.loop=true;
+  video.playsInline=true;
+
+  const info=document.createElement("div");
+  info.className="reel-info";
+  const name=document.createElement("h3");
+  name.textContent="@"+p.author;
+  const caption=document.createElement("p");
+  caption.textContent=p.caption;
+  caption.style.marginTop="8px";
+
+  const like=document.createElement("button");
+  like.className="btn";
+  like.textContent="♥ "+p.likes;
+  like.onclick=()=>likePost(p.id);
+
+  info.append(name,caption,like);
+  box.append(video,info);
+  $("reelFeed").appendChild(box);
+ });
+}
+
+// STORIES
+function publishStory(){
+ if(isFocused())return toast("Focus session active.");
+ const file=$("storyMedia").files[0];
+ if(!file)return toast("Choose a story image or video.");
+ if(file.size>25*1024*1024)return toast("Choose a file under 25 MB.");
+ const url=URL.createObjectURL(file);
+ mediaURLs.push(url);
+ storiesData.push({user:currentUser.username,url,type:file.type});
+ $("storyMedia").value="";
+ renderStories();
+ toast("Story added for this session!");
+}
+
+function renderStories(){
+ $("stories").innerHTML="";
+ const items=[{user:"Your Story",url:"",type:""} ,...storiesData];
+ items.forEach(s=>{
+  const el=document.createElement("div");
+  el.className="story";
+  const circle=document.createElement("div");
+  circle.className="story-circle";
+  const img=document.createElement("img");
+  img.src=s.url||"data:image/svg+xml,"+encodeURIComponent(
+   '<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="100%" height="100%" fill="#7655c8"/><text x="50%" y="55%" text-anchor="middle" font-size="30" fill="white">+</text></svg>'
+  );
+  circle.appendChild(img);
+  const label=document.createElement("p");
+  label.textContent=s.user;
+  el.append(circle,label);
+  el.onclick=()=>{
+   if(s.url)window.open(s.url,"_blank");
+   else page("create");
+  };
+  $("stories").appendChild(el);
+ });
+}
+
+// MESSAGE REQUESTS
+function requests(){
+ return read("alizaRequests_"+currentUser.username,[]);
+}
+
+function demoRequest(){
+ if(isFocused())return toast("Focus session active.");
+ const list=requests();
+ if($("dmSetting").value==="none")return toast("Requests are disabled.");
+ list.push({id:Date.now(),from:"Demo Creator",status:"Pending"});
+ save("alizaRequests_"+currentUser.username,list);
+ renderMessages();
+ toast("Demo request received.");
+}
+
+function saveDMSetting(){
+ save("alizaDM_"+currentUser.username,$("dmSetting").value);
+ toast("Privacy setting updated.");
+}
+
+function renderMessages(){
+ const list=requests();
+ $("requests").innerHTML="";
+ $("connections").innerHTML="";
+ if(!list.length)$("requests").textContent="No incoming requests.";
+
+ list.forEach(req=>{
+  const box=document.createElement("div");
+  box.className="request";
+  const title=document.createElement("p");
+  title.textContent="@"+req.from+" wants to connect.";
+  box.appendChild(title);
+
+  const status=document.createElement("p");
+  status.className="muted";
+  status.textContent="Status: "+req.status;
+  box.appendChild(status);
+
+  if(req.status==="Pending"){
+   const accept=document.createElement("button");
+   accept.className="btn";
+   accept.textContent="Accept";
+   accept.onclick=()=>updateRequest(req.id,"Accepted");
+
+   const reject=document.createElement("button");
+   reject.className="btn red";
+   reject.textContent="Reject";
+   reject.onclick=()=>updateRequest(req.id,"Rejected");
+
+   box.append(accept,reject);
+  }
+  $("requests").appendChild(box);
+
+  if(req.status==="Accepted"){
+   const p=document.createElement("p");
+   p.textContent="✓ Connected with @"+req.from;
+   $("connections").appendChild(p);
+  }
+ });
+}
+
+function updateRequest(id,status){
+ const list=requests();
+ const req=list.find(r=>r.id===id);
+ if(req)req.status=status;
+ save("alizaRequests_"+currentUser.username,list);
+ renderMessages();
+ toast("Request "+status.toLowerCase()+".");
+}
+
+// STUDY FIRST
+function startFocus(minutes){
+ if(!confirm("Start your "+minutes+" minute focus session?"))return;
+ focusEnd=Date.now()+minutes*60000;
+ localStorage.setItem("alizaFocusEnd",focusEnd);
+ updateFocus();
+ page("focus");
+ toast("Study First activated!");
+}
+
+function endFocus(){
+ if(!confirm("End your focus session early?"))return;
+ focusEnd=0;
+ localStorage.removeItem("alizaFocusEnd");
+ updateFocus();
+ page("home");
+ toast("Focus session ended.");
+}
+
+function updateFocus(){
+ const active=isFocused();
+ $("focusBanner").classList.toggle("hidden",!active);
+ $("focusControls").classList.toggle("hidden",active);
+ $("activeFocus").classList.toggle("hidden",!active);
+ if(focusInterval)clearInterval(focusInterval);
+ if(active){
+  updateTimer();
+  focusInterval=setInterval(updateTimer,1000);
+ }
+}
+
+function updateTimer(){
+ let remaining=Math.max(0,focusEnd-Date.now());
+ if(remaining<=0){
+  focusEnd=0;
+  localStorage.removeItem("alizaFocusEnd");
+  clearInterval(focusInterval);
+  updateFocus();
+  toast("Great work! Your focus session is complete.");
+  return;
+ }
+ const h=Math.floor(remaining/3600000);
+ const m=Math.floor(remaining%3600000/60000);
+ const s=Math.floor(remaining%60000/1000);
+ $("timer").textContent=[h,m,s].map(x=>String(x).padStart(2,"0")).join(":");
+}
+
+// PROFILE
+function renderProfile(){
+ const mine=posts().filter(p=>p.author===currentUser.username);
+ $("postCount").textContent=mine.length;
+ $("myPosts").innerHTML="";
+ mine.slice().reverse().forEach(p=>$("myPosts").appendChild(renderPost(p)));
+}
+
+function editProfile(){
+ const name=prompt("Change your display name:",currentUser.name);
+ if(!name||!name.trim())return;
+ currentUser.name=name.trim();
+ const users=read("alizaUsers",[]);
+ const i=users.findIndex(u=>u.username===currentUser.username);
+ users[i]=currentUser;
+ save("alizaUsers",users);
+ openApp();
+ toast("Profile updated.");
+}
+
+// STARTUP
+function renderAll(){
+ renderFeed();
+ renderReels();
+ renderStories();
+ renderMessages();
+ renderProfile();
+ updateFocus();
+}
+
+const session=localStorage.getItem("alizaSession");
+if(session){
+ const user=read("alizaUsers",[]).find(u=>u.username===session);
+ if(user){currentUser=user;openApp();}
+}
+</script>
+</body>
+</html>
